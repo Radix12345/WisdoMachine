@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wisdom Slot Machine</title>
+  <style>
+    body {
+      background-color: #1a1a2e;
+      color: #e94560;
+      font-family: 'Courier New', Courier, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      flex-direction: column;
+    }
+
+    .machine-container {
+      background: #16213e;
+      padding: 40px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      text-align: center;
+      max-width: 600px;
+      width: 90%;
+      border: 4px solid #0f3460;
+    }
+
+    .slot-window {
+      background: #0f3460;
+      padding: 30px;
+      border-radius: 10px;
+      min-height: 120px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      margin-bottom: 30px;
+      position: relative;
+    }
+
+    .wisdom-text {
+      font-size: 1.5rem;
+      color: #fff;
+      transition: all 0.1s;
+    }
+
+    .spinning {
+      animation: blur Spin 0.1s infinite;
+      opacity: 0.7;
+    }
+
+    @keyframes blur {
+      0% { transform: translateY(-10px); }
+      50% { transform: translateY(10px); }
+      100% { transform: translateY(-10px); }
+    }
+
+    .spin-btn {
+      background-color: #e94560;
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.5rem;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+
+    .spin-btn:hover {
+      background-color: #d1304a;
+      transform: scale(1.05);
+    }
+
+    .spin-btn:active {
+      transform: scale(0.95);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="machine-container">
+    <h1 style="margin-top: 0;">🧠 Wisdom Spinner</h1>
+    <div class="slot-window">
+      <div id="wisdom-display" class="wisdom-text">Hit the button for some knowledge...</div>
+    </div>
+    <button class="spin-btn" id="spin-btn">Spin</button>
+  </div>
+
+  <script>
+    // To use your Google Sheet:
+    // 1. Go to File > Share > Publish to web
+    // 2. Choose 'Comma-separated values (.csv)' 
+    // 3. Paste that link below!
+    const sheetCsvUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vRGvgcsqFOFucPLZFGjVr8Qw0kSMfud3O8uFpud0SZ0sllJXmxOuV3UyGq4NlJ4o1Vu1TVKfV3xiQhf/pub?output=csv'; // <-- DROP YOUR GOOGLE SHEETS CSV LINK HERE
+
+    // Fallback wisdom just in case the sheet ain't linked yet
+    let wisdomArray = [
+      "Don't wish it was easier, wish you were better.",
+      "Play long-term games with long-term people.",
+      "Formal education will make you a living; self-education will make you a fortune.",
+      "Read what you love until you love to read.",
+      "The few who do are the envy of the many who only watch."
+    ];
+
+    const display = document.getElementById('wisdom-display');
+    const btn = document.getElementById('spin-btn');
+
+    // If you add the CSV link, this function pulls the real data from your sheet
+    async function fetchWisdom() {
+      if(!sheetCsvUrl) return; 
+      try {
+        const response = await fetch(sheetCsvUrl);
+        const data = await response.text();
+        // Super basic CSV parse - splits by new line
+        const rows = data.split('\n').filter(row => row.trim().length > 0);
+        if(rows.length > 0) {
+          wisdomArray = rows; 
+        }
+      } catch (error) {
+        console.error("Couldn't fetch the sheet, homie:", error);
+      }
+    }
+
+    function spin() {
+      btn.disabled = true;
+      display.classList.add('spinning');
+      
+      let spins = 0;
+      const maxSpins = 20; // How long it rolls
+      
+      const interval = setInterval(() => {
+        // Flash random quotes while spinning
+        const randomIdx = Math.floor(Math.random() * wisdomArray.length);
+        display.innerText = wisdomArray[randomIdx];
+        spins++;
+        
+        if(spins >= maxSpins) {
+          clearInterval(interval);
+          display.classList.remove('spinning');
+          
+          // The final lock-in
+          const finalIdx = Math.floor(Math.random() * wisdomArray.length);
+          display.innerText = wisdomArray[finalIdx];
+          btn.disabled = false;
+        }
+      }, 100); // Speed of the roll
+    }
+
+    btn.addEventListener('click', spin);
+
+    // Try to load the sheet data right when the page opens
+    fetchWisdom();
+  </script>
+</body>
+</html>
